@@ -92,6 +92,31 @@ button, input, select { font: inherit; color: inherit; }
 .legenda { display: flex; gap: 14px; font-size: .8rem; color: var(--muted); margin: 0 0 8px; flex-wrap: wrap; }
 .legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 
+.intro { margin: 0 0 26px; }
+.intro h2 { margin: 0 0 4px; font-size: 1.3rem; color: var(--navy); }
+.intro > p { margin: 0 0 14px; color: var(--muted); max-width: 85ch; }
+.gcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1180px) { .gcards { grid-template-columns: minmax(0, 1fr); } }
+.gcard { border: 1px solid var(--rule); border-radius: var(--r); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.gcard[data-on="true"] { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+.gtopo { display: flex; gap: 12px; align-items: center; }
+.gletra { flex: none; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.55rem; }
+.gletra.A, .tag.g.A { background: var(--a); color: #fff; }
+.gletra.B, .tag.g.B { background: #8FD0E6; color: var(--ink); }
+.gletra.C, .tag.g.C { background: #F2B26B; color: var(--ink); }
+.gcard h3 { margin: 0; font-size: 1.15rem; color: var(--navy); line-height: 1.2; }
+.gsub { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.gcard p { margin: 0; font-size: .93rem; }
+.gcard p .rot { display: block; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; margin-bottom: 1px; }
+.gcard p.ex { font-style: italic; }
+.gcard p.ex .rot { font-style: normal; }
+.grod { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 12px; }
+.gn { font-size: 1.35rem; color: var(--navy); font-variant-numeric: tabular-nums; }
+.intro > p.gab { max-width: none; }
+.gab { margin: 12px 0 0; background: var(--panel); border-radius: 8px; padding: 10px 14px; font-size: .92rem; color: var(--ink); max-width: none; }
+.gcel { min-width: 110px; }
+.gcel .tag.g { font-size: .95rem; padding: 2px 8px; }
+.gnome { display: block; font-size: .82rem; color: var(--muted); margin-top: 2px; }
 .tabela-cab { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; margin: 34px 0 10px; }
 .tabela-cab h2 { margin: 0; font-size: 1.3rem; color: var(--navy); }
 .tabela-acoes { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }

@@ -33,6 +33,23 @@
   }
   const linkSeguro = (u) => (/^https?:\/\//i.test(u || '') ? u : null);
 
+  // Grupos da pesquisa de licenciamento, explicados para quem não acompanhou a pesquisa.
+  const GRUPOS = {
+    A: { nome: 'Licenciamento de produto',
+         oque: 'O órgão comprou ou assinou a licença de um produto ou plataforma de uma das categorias pesquisadas. O que está sendo contratado é o software.',
+         inclui: 'Power BI, Qlik Sense, Monday, BPMS, LGPD, gestão de riscos, software de planejamento estratégico, RPA, automação (low-code), orquestração de IA e créditos de IA generativa (ChatGPT, Copilot, Gemini e similares).',
+         exemplo: 'Subscrição de licenças Power BI Pro para a área de controle.' },
+    B: { nome: 'Consultoria com sistema',
+         oque: 'O órgão contratou um serviço do perfil 3Neuron (consultoria, implantação, mapeamento, planejamento) e o mesmo contrato também entrega um sistema ou plataforma.',
+         inclui: 'Serviços de gestão estratégica, processos, projetos, dados e BI, IA, governança, riscos e LGPD, desde que venham com sistema.',
+         exemplo: 'Mapeamento de processos com implantação de uma plataforma BPMS.' },
+    C: { nome: 'Somente serviços',
+         oque: 'O órgão contratou um serviço do perfil 3Neuron sem fornecimento de sistema: o contrato é só consultoria, assessoria ou capacitação.',
+         inclui: 'As mesmas áreas do grupo B, mas sem software no contrato.',
+         exemplo: 'Consultoria para elaborar o planejamento estratégico do órgão.' },
+  };
+  const nomeGrupo = (g) => 'Grupo ' + g + ' · ' + GRUPOS[g].nome;
+
   // ---------- definição das duas pesquisas ----------
   const TABS = {
     v: {
@@ -86,7 +103,7 @@
             const det = [
               ['Modalidade', r.m], ['Edital', r.ed], ['Abertura/prazo', dataBR(r.ab)], ['Nº ConLic', String(r.i)],
               ['Esfera', meta.esferas[r.e]], ['Republicações removidas', r.rp ? String(r.rp) : ''],
-              ['Pesquisa de licenciamento', r.pa ? 'grupo ' + r.pa.split('').join(' e ') : ''],
+              ['Também na pesquisa de licenciamento', r.pa ? r.pa.split('').map(nomeGrupo).join('; ') : ''],
             ];
             return [
               h('td', { class: 'nw', text: dataBR(r.d) }),
@@ -125,17 +142,19 @@
         const meses = [...new Set(rows.map((r) => r.d.slice(0, 7)))].sort();
         const cIdx = new Map(meta.categorias.map((c, i) => [c, String(i)]));
         const aIdx = new Map(meta.areas.map((c, i) => [c, String(i)]));
+        const emA = new Set(rows.filter((r) => r.g === 'A').map((r) => r.i));
+        const ab = new Set(rows.filter((r) => r.g === 'B' && emA.has(r.i)).map((r) => r.i)).size;
         for (const r of rows) {
           r._k = r.k.map((c) => cIdx.get(c));
           r._a = r.a ? [aIdx.get(r.a)] : [];
           r._q = norm([r.o, r.c, r.u, r.ob, r.ed, r.i, r.s, r.k.join(' '), r.a].join(' '));
         }
         return {
-          rows, chave: (r) => r.i,
+          rows, ab, chave: (r) => r.i,
           valor: (r) => (r.val && r.val < limite ? r.val : 0),
           titulo: 'Contratações (uma linha por grupo)',
           dims: [
-            { id: 'grupo', rotulo: 'Grupo', ui: 'chips', opts: ['A', 'B', 'C'].map((g) => ({ id: g, rot: g + ' · ' + meta.grupos[g] })), get: (r) => [r.g] },
+            { id: 'grupo', rotulo: 'Grupo (o que foi contratado)', ui: 'chips', opts: ['A', 'B', 'C'].map((g) => ({ id: g, rot: g + ' · ' + GRUPOS[g].nome })), get: (r) => [r.g] },
             { id: 'cat', rotulo: 'Produto ou categoria licenciada', ui: 'lista', opts: meta.categorias.map((c, i) => ({ id: String(i), rot: c })),
               get: (r) => (r.g === 'A' ? r._k : []), graf: { titulo: 'Licenciamento por produto ou categoria', dica: 'Contratações do grupo A com o produto ou categoria. Power BI, Qlik Sense e Monday incluem os casos sem a marca escrita no edital.' } },
             { id: 'area', rotulo: 'Área do perfil 3Neuron (grupos B e C)', ui: 'lista', opts: meta.areas.map((c, i) => ({ id: String(i), rot: c })),
@@ -153,13 +172,36 @@
             const ids = (g) => new Set(sel.filter((r) => !g || r.g === g).map((r) => r.i)).size;
             const duv = new Set(sel.filter((r) => r.du).map((r) => r.i)).size;
             return [
-              { k: 'Contratações distintas', n: nf.format(ids()), s: 'A ' + nf.format(ids('A')) + ' · B ' + nf.format(ids('B')) + ' · C ' + nf.format(ids('C')) },
+              { k: 'Contratações distintas', n: nf.format(ids()), s: 'somando os grupos A, B e C, sem repetir' },
               { k: 'Valor estimado somado', n: brl(soma), s: 'cada contratação uma vez' },
               { k: 'Com dúvida de leitura', n: nf.format(duv), s: 'conferir no edital' },
               { k: 'Órgãos compradores', n: nf.format(new Set(sel.map((r) => r.o)).size), s: '' },
             ];
           },
-          nota: 'O valor somado conta cada contratação uma vez (as que estão em A e B não se repetem) e exclui editais de R$ 500 milhões ou mais.',
+          nota: 'O valor somado conta cada contratação uma vez (as que estão em A e B ao mesmo tempo não se repetem) e exclui editais de R$ 500 milhões ou mais.',
+          intro(contagens) {
+            const c = contagens.grupo, s = st.sel.grupo;
+            const cards = ['A', 'B', 'C'].map((g) => {
+              const n = (c.get(g) || { n: 0 }).n, on = s.has(g);
+              const G = GRUPOS[g];
+              return h('article', { class: 'gcard', 'data-on': String(on) },
+                h('div', { class: 'gtopo' }, h('span', { class: 'gletra ' + g, 'aria-hidden': 'true', text: g }),
+                  h('h3', null, h('span', { class: 'gsub', text: 'Grupo ' + g }), G.nome)),
+                h('p', null, h('span', { class: 'rot', text: 'O que é' }), G.oque),
+                h('p', null, h('span', { class: 'rot', text: g === 'A' ? 'Entram aqui' : 'Áreas' }), G.inclui),
+                h('p', { class: 'ex' }, h('span', { class: 'rot', text: 'Exemplo típico' }), G.exemplo),
+                h('div', { class: 'grod' },
+                  h('span', null, h('b', { class: 'gn', text: nf.format(n) }), ' contratações'),
+                  h('button', { type: 'button', class: 'btn', 'aria-pressed': String(on), onclick: () => alternar('grupo', g),
+                    text: on ? 'Mostrar todos os grupos' : 'Ver só o grupo ' + g })));
+            });
+            return [
+              h('h2', { text: 'Como ler os grupos A, B e C' }),
+              h('p', { text: 'Cada contratação foi lida e colocada em um grupo conforme o que o órgão contratou: a licença de um produto (A), um serviço que vem com sistema (B) ou só o serviço (C).' }),
+              h('div', { class: 'gcards' }, cards),
+              h('p', { class: 'gab', text: 'A e B ao mesmo tempo: quando o mesmo contrato compra a licença do produto e a consultoria de implantação (por exemplo, licenças Qlik Sense com implantação de BI), ele aparece nos dois grupos. São ' + nf.format(T.ab) + ' casos, contados uma vez nos totais.' }),
+            ];
+          },
           colunas: ['Grupo', 'Entrada', 'Órgão', 'Produto ou área', 'Valor estimado', 'Resumo', 'Edital'],
           linha(r) {
             const marcas = r.k.map((c) => h('span', { class: 'tag tic', text: c + (r.mnc.includes(c) ? ' (marca não citada)' : '') }));
@@ -170,7 +212,7 @@
               ['Edital', r.ed], ['Abertura/prazo', dataBR(r.ab)], ['Nº ConLic', String(r.i)],
             ];
             return [
-              h('td', null, h('span', { class: 'tag g', text: r.g })),
+              h('td', { class: 'gcel' }, h('span', { class: 'tag g ' + r.g, text: r.g }), h('span', { class: 'gnome', text: GRUPOS[r.g].nome })),
               h('td', { class: 'nw', text: dataBR(r.d) }),
               h('td', { class: 'org' }, h('b', { text: r.o }), h('span', { text: [r.c, r.u].filter(Boolean).join(' / ') })),
               h('td', null, marcas),
@@ -180,7 +222,7 @@
             ];
           },
           csv: [
-            ['Grupo', (r) => r.g], ['Nº ConLic', (r) => r.i], ['Entrada no ConLic', (r) => dataBR(r.d)], ['Órgão', (r) => r.o],
+            ['Grupo', (r) => nomeGrupo(r.g)], ['Nº ConLic', (r) => r.i], ['Entrada no ConLic', (r) => dataBR(r.d)], ['Órgão', (r) => r.o],
             ['Cidade', (r) => r.c], ['UF', (r) => r.u], ['Modalidade', (r) => r.m], ['Edital', (r) => r.ed],
             ['Valor estimado (R$)', (r) => (r.val ? nf2.format(r.val) : '')], ['Abertura/prazo', (r) => dataBR(r.ab)],
             ['Produtos/categorias', (r) => r.k.map((c) => c + (r.mnc.includes(c) ? ' (marca não citada)' : '')).join('; ')],
@@ -189,7 +231,7 @@
           ],
           metodo: [
             'Editais com entrada no ConLicitação de 01/01 a 30/11/2026, coletados no histórico completo do portal com os 175 termos do perfil 3Neuron, 15 de produtos-alvo e 26 de automação e IA. Os candidatos foram lidos caso a caso em duas passadas.',
-            'Grupo A: licenciamento ou fornecimento dos produtos e categorias pesquisados (Monday, Qlik Sense, Power BI, LGPD, software de planejamento estratégico, BPMS, gestão de riscos corporativos, RPA, automação, orquestração e créditos de IA). Grupo B: consultoria do perfil 3Neuron com fornecimento de sistema. Grupo C: somente serviços do perfil, sem sistema.',
+            'Grupo A, Licenciamento de produto: licença ou fornecimento dos produtos e categorias pesquisados (Monday, Qlik Sense, Power BI, LGPD, software de planejamento estratégico, BPMS, gestão de riscos corporativos, RPA, automação, orquestração e créditos de IA). Grupo B, Consultoria com sistema: serviço do perfil 3Neuron em que o contrato também entrega um sistema. Grupo C, Somente serviços: serviço do perfil sem sistema.',
             'Uma contratação pode estar em A e B; a tabela mostra uma linha por grupo, mas as contagens e somas a consideram uma vez. Republicações também contam uma vez.',
             'Power BI, Qlik Sense e Monday incluem os casos em que a leitura atribuiu a marca sem que ela estivesse escrita no edital. Esses casos aparecem com a anotação "marca não citada" e ficam com dúvida.',
             'Riscos: só gestão de riscos corporativa. Automação: só de processos de negócio. Valores de R$ 500 milhões ou mais ficam fora das somas.',
@@ -310,7 +352,7 @@
         const wrap = h('div', { class: 'chips' });
         for (const o of d.opts) {
           wrap.append(h('button', { type: 'button', class: 'chip', 'data-id': o.id, 'aria-pressed': 'false', title: o.rot,
-            onclick: () => alternar(d.id, o.id) }, d.id === 'grupo' ? o.id : o.rot));
+            onclick: () => alternar(d.id, o.id) }, o.rot));
         }
         fs.append(wrap);
       } else {
@@ -451,6 +493,9 @@
     const kp = $('#kpis'); kp.replaceChildren();
     for (const k of T.kpis(sel, somaValor(sel))) kp.append(h('div', { class: 'kpi' }, h('div', { class: 'k', text: k.k }), h('div', { class: 'n', text: k.n }), h('div', { class: 's', text: k.s })));
     $('#nota-valor').textContent = T.nota;
+    const intro = $('#intro');
+    intro.hidden = !T.intro;
+    intro.replaceChildren(...(T.intro ? T.intro(contagens) : []));
     desenharGraficos(contagens);
     desenharTabela(sel);
     escreverHash();
