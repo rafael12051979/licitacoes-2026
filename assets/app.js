@@ -37,7 +37,7 @@
   const GRUPOS = {
     A: { nome: 'Licenciamento de produto',
          oque: 'O órgão comprou, assinou ou alugou um software ou plataforma. O que está sendo contratado é o produto.',
-         inclui: 'Licenças e subscrições (Microsoft, Google, Adobe, Power BI, ChatGPT e similares), sistemas de gestão alugados ou em nuvem (SaaS), prontuário eletrônico e plataformas digitais.',
+         inclui: 'Licenças e subscrições (Microsoft, Google, Adobe, Power BI, ChatGPT e similares), sistemas de gestão alugados ou em nuvem (SaaS), prontuário eletrônico, plataformas digitais e serviços de IA generativa.',
          exemplo: 'Locação de sistema integrado de gestão pública para a prefeitura.' },
     B: { nome: 'Consultoria com sistema',
          oque: 'O órgão contratou um serviço do perfil 3Neuron (consultoria, assessoria, mapeamento, planejamento) e o mesmo contrato também entrega um sistema ou plataforma.',
@@ -49,7 +49,7 @@
          exemplo: 'Elaboração do Plano Estratégico Institucional do município.' },
     D: { nome: 'Demais TI',
          oque: 'Compras de tecnologia que não são licença de software nem serviço do perfil 3Neuron.',
-         inclui: 'Computadores e equipamentos, rede, nuvem e data center, internet e telefonia, impressão, câmeras, suporte técnico e fábrica de software.',
+         inclui: 'Computadores e equipamentos (mesmo quando vêm com software, como relógio de ponto), rede, nuvem e data center, internet e telefonia, impressão, câmeras, suporte técnico e desenvolvimento de software sob demanda.',
          exemplo: 'Link dedicado de internet para as secretarias municipais.' },
   };
   const LETRAS = ['A', 'B', 'C', 'D'];
@@ -77,7 +77,7 @@
               opts: meta.perfil.map((n, i) => ({ id: 'p' + i, rot: n, grupo: 'Perfil 3Neuron' }))
                 .concat(meta.tic.map((n, i) => ({ id: 't' + i, rot: n, grupo: 'Tecnologia da informação' }))),
               get: (r) => r.p.map((x) => 'p' + x).concat(r.t.map((x) => 't' + x)),
-              graf: { titulo: 'Contratações por tema', dica: 'Azul-escuro: perfil 3Neuron. Azul-claro: TIC. Um edital pode ter mais de um tema.', cor: (id) => (id[0] === 't' ? 'tic' : '') } },
+              graf: { titulo: 'Contratações por tema', dica: 'Azul-escuro: perfil 3Neuron. Azul-claro: TIC. O tema diz o que aparece no edital, e um edital pode ter vários; o grupo diz qual é o objeto principal. Por isso um relógio de ponto com software é grupo D e também tem o tema Software.', cor: (id) => (id[0] === 't' ? 'tic' : '') } },
             { id: 'mes', rotulo: 'Mês de entrada no ConLic', ui: 'chips', opts: meses.map((m) => ({ id: m, rot: mesRot(m) })),
               get: (r) => [r.d.slice(0, 7)], graf: { titulo: 'Contratações por mês de entrada', dica: 'Clique numa coluna para filtrar o mês.', tipo: 'colunas' } },
             { id: 'uf', rotulo: 'UF', ui: 'chips', opts: ufs.map((u) => ({ id: u, rot: u })),
@@ -163,7 +163,7 @@
           metodo: [
             'Fonte: ConLicitação, pelo motor Licita3Neuron, em busca exata no objeto e nos itens dos editais. Foram usados 216 termos do perfil 3Neuron, de licenciamento e de automação/IA, e 79 termos de tecnologia da informação. A coleta cobre o histórico completo do portal, e o período é a data de entrada do edital no ConLic (01/01 a ' + dataBR(meta.periodo[1]) + ').',
             'A vertical vem do nome do órgão comprador e da esfera informada pelo ConLic. Prefeituras inclui prefeituras, secretarias e fundos municipais. Tribunais inclui Judiciário e Tribunais de Contas. Segurança Pública são as secretarias estaduais, distrital e a Secretaria Nacional. Detrans vinculados a secretarias de segurança estão em Detran. Agências reguladoras, inclusive de saneamento e a ANPD, estão em Regulação. Em Cooperativas aparecem só o SESCOOP e entidades cooperativistas.',
-            'Grupos: A, Licenciamento de produto (licença, subscrição, locação de software ou SaaS); B, Consultoria com sistema (serviço do perfil 3Neuron com sistema no contrato); C, Somente serviços (serviço do perfil sem sistema); D, Demais TI (equipamentos, rede, nuvem, telecom, impressão, suporte, fábrica de software). Editais lidos caso a caso na pesquisa de licenciamento usam essa leitura; os demais recebem o grupo por regras de texto: serviço do perfil como objeto principal vai para B ou C, conforme haja sistema; licença ou locação de software vai para A; o restante, para D.',
+            'Grupos: A, Licenciamento de produto (licença, subscrição, locação de software ou SaaS); B, Consultoria com sistema (serviço do perfil 3Neuron com sistema no contrato); C, Somente serviços (serviço do perfil sem sistema); D, Demais TI (equipamentos, rede, nuvem, telecom, impressão, suporte, fábrica de software). Editais lidos caso a caso na pesquisa de licenciamento usam essa leitura; os demais recebem o grupo por regras de texto sobre o objeto: serviço do perfil como objeto principal vai para B ou C, conforme haja sistema; fornecimento de software ou plataforma (licença, locação, SaaS, sistema, IA como serviço) vai para A, salvo quando equipamento, telecom, câmeras ou desenvolvimento sob demanda vêm antes no texto; o restante, para D.',
             'Os temas vêm de regras de texto sobre o objeto, sem leitura caso a caso. Um edital pode ter mais de um tema. Por padrão, só contam os editais com o tema no próprio objeto. Os que têm tema apenas nos itens podem ser incluídos pela opção nos filtros.',
             'A mesma contratação publicada mais de uma vez conta uma vez: mesmo órgão e mesmo edital ou processo, ou mesmo órgão com valor idêntico acima de R$ 1 milhão ou com centavos.',
             'Os valores são os estimados informados nos editais. Muitos editais não informam valor, e atas de registro de preços indicam um teto, não a compra efetiva.',
@@ -379,7 +379,7 @@
           lista.append(h('button', { type: 'button', class: 'barra', 'aria-pressed': String(s.has(x.o.id)),
             title: x.o.rot + ': ' + nf.format(x.n) + ' · ' + brl(x.v), onclick: () => alternar(d.id, x.o.id) },
             h('span', { class: 'rot', text: x.o.rot }),
-            h('span', { class: 'trilha' }, h('span', { class: 'b ' + cor, style: 'width:' + Math.max(0.6, (x.n / max) * 62) + '%' }),
+            h('span', { class: 'trilha' }, h('span', { class: 'area' }, h('span', { class: 'b ' + cor, style: 'width:' + Math.max(0.8, (x.n / max) * 100) + '%' })),
               h('span', { class: 'v', text: nf.format(x.n) + ' · ' + brl(x.v) }))));
         }
         g.append(lista);
