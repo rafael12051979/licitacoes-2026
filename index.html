@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licitações 2026 · 3Neuron</title>
+<meta name="description" content="Licitações de 2026 por vertical e licenciamento de software, com filtros. Fonte: ConLicitação, curadoria 3Neuron.">
+<link rel="stylesheet" href="assets/app.css?v=2026-12-02b">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="https://3neuron.com" aria-label="3Neuron"><img src="assets/3neuron.png" alt="3Neuron" width="956" height="91"></a>
+    <div class="titulo">
+      <h1>Licitações 2026</h1>
+      <p>Editais com entrada no ConLicitação em 2026, com curadoria por tema do perfil 3Neuron e de tecnologia da informação.</p>
+    </div>
+    <nav class="abas" aria-label="Pesquisas">
+      <button type="button" class="aba" data-aba="v" aria-pressed="true">Por vertical</button>
+      <button type="button" class="aba" data-aba="l" aria-pressed="false">Licenciamento e consultoria</button>
+    </nav>
+  </div>
+</header>
+
+<main class="corpo">
+  <aside class="filtros" aria-label="Filtros">
+    <details id="painel-filtros" open>
+      <summary><span>Filtros</span> <span class="n-ativos" id="n-ativos"></span></summary>
+      <div class="filtros-in">
+        <label class="campo" for="f-busca">Buscar
+          <input id="f-busca" type="search" autocomplete="off" placeholder="Órgão, cidade, objeto, edital ou nº ConLic">
+        </label>
+        <div id="f-dims"></div>
+        <fieldset class="grupo">
+          <legend>Valor estimado (R$)</legend>
+          <div class="linha2">
+            <label class="campo mini" for="f-vmin">mínimo<input id="f-vmin" type="number" min="0" step="1000" inputmode="numeric" placeholder="0"></label>
+            <label class="campo mini" for="f-vmax">máximo<input id="f-vmax" type="number" min="0" step="1000" inputmode="numeric" placeholder="sem limite"></label>
+          </div>
+        </fieldset>
+        <fieldset class="grupo" id="f-toggles"><legend>Opções</legend></fieldset>
+        <button type="button" class="btn" id="f-limpar">Limpar filtros</button>
+      </div>
+    </details>
+  </aside>
+
+  <section class="conteudo" aria-live="polite">
+    <p class="estado" id="estado">Carregando dados…</p>
+    <div class="kpis" id="kpis"></div>
+    <p class="nota" id="nota-valor"></p>
+    <div class="graficos" id="graficos"></div>
+    <div class="tabela-cab">
+      <h2 id="t-titulo">Contratações</h2>
+      <div class="tabela-acoes">
+        <label class="campo inline" for="f-ordem">Ordenar
+          <select id="f-ordem">
+            <option value="d-desc">Mais recentes</option>
+            <option value="d-asc">Mais antigas</option>
+            <option value="val-desc">Maior valor</option>
+            <option value="o-asc">Órgão (A–Z)</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="b-csv">Baixar CSV</button>
+      </div>
+    </div>
+    <div class="tabela-wrap"><table class="tabela" id="tabela"><thead></thead><tbody></tbody></table></div>
+    <nav class="paginacao" aria-label="Páginas da tabela">
+      <button type="button" class="btn" id="p-ant">Anterior</button>
+      <span id="p-info"></span>
+      <button type="button" class="btn" id="p-prox">Próxima</button>
+    </nav>
+    <details class="metodo" id="metodo"><summary>Método e limites</summary><div id="metodo-txt"></div></details>
+  </section>
+</main>
+<footer class="rodape"><p>Fonte: ConLicitação, consultado pelo motor Licita3Neuron. Curadoria e temas: 3Neuron Consultech. Valores são os estimados informados nos editais.</p></footer>
+<script src="assets/app.js?v=2026-12-02b"></script>
+</body>
+</html>
